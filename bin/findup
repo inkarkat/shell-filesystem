@@ -200,7 +200,7 @@ processGlobMatches()
 	if [ "$f" = '.' ]; then
 	    processMatches '%s' "$PWD"
 	else
-	    processMatches '%s/%s' "${PWD%/}" "$f"
+	    processMatches '%s/%s' "${PWD%/}" "${f#./}"
 	fi && status=0
     done
     return $status
