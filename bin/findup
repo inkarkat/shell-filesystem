@@ -1,6 +1,8 @@
 #!/bin/bash
 shopt -qs extglob nullglob dotglob
 
+${DEBUG:+eval $(debugtrace -o $- -- "$@")}
+
 : ${FINDUP_COMMAND_JOINER=;}
 : ${FINDUP_EXEC_END=;}
 : ${FINDUP_FILE_MARKER='{}'}
@@ -10,7 +12,7 @@ printShortUsage()
 {
     # Note: short followed by long option; if the user knows the short one, she can
     # skim the long one.
-    printf 'Usage: %q %s\n' "$(basename "$1")" "[STARTING-POINT [...]] [-1|--stop-at-first] [--stop-at DIR [...]] [--not-above DIR [...]] [--stopdepth LEVELS] [--mindepth LEVELS] [--maxdepth LEVELS] [--print|--exec COMMAND [...] ;|--execdir COMMAND [...] ;] [--] FILE|'FILE-GLOB' [...] [-?|-h|--help]"
+    printf 'Usage: %q %s\n' "$(basename "$1")" "[STARTING-POINT [...]] [-1|--stop-at-first] [--stop-at DIR [...]] [--not-above DIR [...]] [--stopdepth LEVELS] [--mindepth LEVELS] [--maxdepth LEVELS] [(--exec COMMAND [...] ;|--execdir COMMAND [...] ;) [--print]] [--] FILE|'FILE-GLOB' [...] [-?|-h|--help]"
 }
 printUsage()
 {
@@ -49,6 +51,7 @@ HELPDESCRIPTION
 			replaced with its filespec.}
     --execdir COMMAND ;	Execute COMMAND from the directory containing the found
 			file.${fileMarker:+ $fileMarker is replaced with its filespec.}
+    --print		Print the full path in addition to executing COMMAND.
 HELPTEXT
 }
 
@@ -85,20 +88,29 @@ case "$1" in
     --help|-h|-\?)	shift; printLongUsage "$0"; exit 0;;
 esac
 typeset -a startingPoints=()
+typeset -A seenStartingPoints=()
 # As we change directories, need to first convert all passed starting points to
 # absolute dirspecs.
 while [ $# -ne 0 ]
 do
     if [ -d "$1" ]; then
-	startingPoints+=("$(realpath --no-symlinks -- "$1")"); shift
+	startingPoint="$(realpath --no-symlinks -- "$1")" || exit 3
+	startingPoints+=("$startingPoint"); shift
+	seenStartingPoints["$startingPoint"]=t
     elif [ "${1:0:1}" != '-' -a "${1//\//}" != "$1" ]; then
 	if [ -e "$1" ]; then
 	    printf >&2 'ERROR: STARTING-POINT is not a directory: %s\n' "$1"
 	    echo >&2
 	    printUsage "$0" >&2
 	    exit 2
-	elif startingPoint="$(findExistingStartingPointAbove "$(realpath --no-symlinks -- "$1" 2>/dev/null)")"; then
-	    startingPoints+=("$startingPoint"); shift
+	elif [[ "$1" = */* ]] \
+	    && startingPoint="$(findExistingStartingPointAbove "$(realpath --no-symlinks -- "$1" 2>/dev/null)")"
+	then
+	    if [ ! "${seenStartingPoints[$startingPoint]}" ]; then
+		seenStartingPoints["$startingPoint"]=t
+		startingPoints+=("$startingPoint")
+	    fi
+	    shift
 	else
 	    break
 	fi
@@ -188,7 +200,7 @@ processGlobMatches()
 	if [ "$f" = '.' ]; then
 	    processMatches '%s' "$PWD"
 	else
-	    processMatches '%s/%s' "${PWD%/}" "$f"
+	    processMatches '%s/%s' "${PWD%/}" "${f#./}"
 	fi && status=0
     done
     return $status
@@ -230,4 +242,5 @@ doFindup()
     return $status
 }
 
+${DEBUG:+eval $(debugtrace --point main -o $- --)}
 eval "$(${DEBUG:+debugeval --command} "${DEBUG:-echo}" 'doFindup "$@"')"
