@@ -1,6 +1,8 @@
 #!/bin/bash
 shopt -qs extglob nullglob dotglob
 
+${DEBUG:+eval $(debugtrace -o $- -- "$@")}
+
 : ${FINDUP_COMMAND_JOINER=;}
 : ${FINDUP_EXEC_END=;}
 : ${FINDUP_FILE_MARKER='{}'}
@@ -231,4 +233,5 @@ doFindup()
     return $status
 }
 
+${DEBUG:+eval $(debugtrace --point main -o $- --)}
 eval "$(${DEBUG:+debugeval --command} "${DEBUG:-echo}" 'doFindup "$@"')"
