@@ -103,7 +103,9 @@ do
 	    echo >&2
 	    printUsage "$0" >&2
 	    exit 2
-	elif startingPoint="$(findExistingStartingPointAbove "$(realpath --no-symlinks -- "$1" 2>/dev/null)")"; then
+	elif [[ "$1" = */* ]] \
+	    && startingPoint="$(findExistingStartingPointAbove "$(realpath --no-symlinks -- "$1" 2>/dev/null)")"
+	then
 	    if [ ! "${seenStartingPoints[$startingPoint]}" ]; then
 		seenStartingPoints["$startingPoint"]=t
 		startingPoints+=("$startingPoint")
