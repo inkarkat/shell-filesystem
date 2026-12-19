@@ -7,7 +7,7 @@ printShortUsage()
 {
     # Note: short followed by long option; if the user knows the short one, she can
     # skim the long one.
-    printf 'Usage: [EXPANDGLOB_DOTGLOB=1|t|true] %q %s\n' "$(basename "$1")" "[--dotglob] [-f|--first-matching|-l|--last-matching|-1|--single-only|-g|--greater|-s|--smaller|-lt|-le|-eq|-ne|-ge|-gt N] [--] FILE|'FILE-GLOB' [...] [-?|-h|--help]"
+    printf 'Usage: [EXPANDGLOB_DOTGLOB=1|t|true] %q %s\n' "$(basename "$1")" "[--dotglob] [-f|--first-matching|-l|--last-matching|-1|--single-only|--greater|--smaller|-lt|-le|-eq|-ne|-ge|-gt N] [--] FILE|'FILE-GLOB' [...] [-?|-h|--help]"
 }
 printUsage()
 {
@@ -37,7 +37,7 @@ HELPDESCRIPTION
     --single-only|-1	Only print the single matching file, but fail (without
 			output) if there's either no match at all or more than
 			one.
-    --greater|-g|--smaller|-s|-lt|-le|-eq|-ne|-ge|-gt N
+    --greater|--smaller|-lt|-le|-eq|-ne|-ge|-gt N
 			Test whether the number of matching files is greater /
 			smaller than N and indicate the result via exit status.
 			Does not print anything.
@@ -67,8 +67,8 @@ do
 			shift; matchIndex=-1;;
 	--single-only|-1)
 			shift; matchIndex=0; isSingleOnly=t;;
-	--greater|-g)	shift; size="${1:?}"; shift; compareOp=-gt;;
-	--smaller|-s)	shift; size="${1:?}"; shift; compareOp=-lt;;
+	--greater)	shift; size="${1:?}"; shift; compareOp=-gt;;
+	--smaller)	shift; size="${1:?}"; shift; compareOp=-lt;;
 	-lt|-le|-eq|-ne|-ge|-gt)
 			compareOp="$1"; shift; size="${1:?}"; shift;;
 	--)		shift; break;;
