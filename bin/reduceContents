@@ -109,7 +109,7 @@ interpolatedCommands="$commands"
 interpolatedCommands="${interpolatedCommands//"$fileMarker"/$quotedFiles}"
 interpolatedCommands="${interpolatedCommands//"$fileDashMarker"/$quotedFiles}"
 if [ "$interpolatedCommands" = "$commands" ]; then
-    withExpandedDirs --recursive --exec cat -- "${WITHEXPANDEDDIRS_EXEC_END:-;}" -- "$@" \
+    withExpandedDirs --recursive --exec cat -- "${WITHEXPANDEDDIRS_EXEC_END-;}" -- "$@" \
 	| ifne bash -c "$interpolatedCommands"
 else
     interpolatedCommands="$commands"
