@@ -57,4 +57,4 @@ lsof -- "$mountDirspec" 2>/dev/null \
     | field --remove 4 5 6 7 8 \
     | sed -e "s#${literalMountDirspec}/##" \
     | column -t \
-    | { outputAndPrintf 'ERROR: Cannot unmount because the %s is still in use:\n\n' "${what:-mount}" || exit 99; }
+    | { inputAndPrintf 'ERROR: Cannot unmount because the %s is still in use:\n\n' "${what:-mount}" || exit 99; }

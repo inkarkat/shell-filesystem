@@ -205,4 +205,4 @@ $algorithm | \
     "${offsetter:+|}" '"${offsetter[@]}"' \
     "${limiter:+|}" '"${limiter[@]}"' \
     "${cutter:+|}" '"${cutter[@]}"' \
-    | outputOrError
+    | inputOrError
